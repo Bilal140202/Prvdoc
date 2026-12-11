@@ -1,44 +1,28 @@
-﻿<div align="center">
-  <img src="https://via.placeholder.com/1200x300/8e44ad/ffffff?text=Prvdoc+-+Privacy+Documentation" alt="Prvdoc Banner" width="100%" />
-  <br />
-  <h1>📄 Prvdoc</h1>
-  <p><strong>Performant Web Documentation and Services for the Privacythink Ecosystem</strong></p>
+# PrivacyThink (browser build)
 
-  <p>
-    <img src="https://img.shields.io/badge/Framework-React%20%2B%20Vite-61DAFB?style=for-the-badge&logo=react" alt="React & Vite" />
-    <img src="https://img.shields.io/badge/Hosting-Netlify-00C7B7?style=for-the-badge&logo=netlify" alt="Netlify" />
-    <img src="https://img.shields.io/badge/Privacy-First-brightgreen?style=for-the-badge" alt="Privacy" />
-    <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
-  </p>
-</div>
+A local document assistant that runs entirely in the browser tab. You add your own PDFs, Word files or images, it indexes them, and you ask questions about them. No server, no upload: the model, the embeddings and the index all live on your device.
 
----
+## What it does
 
-## 🌟 Overview
-**Prvdoc** is a lightweight, ultra-fast web application designed to host documentation and provide auxiliary services for the Privacythink ecosystem. Built with React and optimized by Vite, it delivers a seamless user experience while adhering to strict privacy standards.
+- **Document intake**: PDF (`pdfjs-dist`, `pdf-parse`), Word (`mammoth`) and images via OCR (`tesseract.js`).
+- **Local model**: `@xenova/transformers` runs the LLM and the embedding model in the browser; the model files download once and are cached (`src/services/llm.ts`).
+- **Retrieval**: `src/services/rag.ts` chunks, embeds, searches and feeds the top passages to the model, returning answers with their sources.
+- **Storage**: IndexedDB via `idb` and `localforage`, so documents survive a reload without leaving the machine.
+- **Export**: answers to `.docx` (`docx`).
+- Screens: document upload and list, chat, model downloader with progress, system status, privacy notice.
 
-## 🚀 Key Features
-- ⚡ **Vite Powered:** Near-instant hot module replacement (HMR) and highly optimized production builds.
-- 🎨 **Modern Design:** Clean, minimalist UI tailored for reading and quick navigation.
-- 🛡️ **Privacy Conscious:** Designed to operate without invasive tracking or third-party analytics.
-- 🚀 **Netlify Ready:** Pre-configured for automated, reliable deployments via Netlify.
+## Run it
 
-## 🛠️ Technology Stack
-- **Frontend Framework:** React 18
-- **Build Tool:** Vite
-- **Deployment Strategy:** Static Site Generation (SSG) / Single Page Application (SPA)
-
-## 📦 Getting Started
-`ash
-# Clone the repository
-git clone https://github.com/Bilal140202/Prvdoc.git
-
-# Install dependencies
+```bash
 npm install
-
-# Start the development server
 npm run dev
-`
+```
 
-## 📜 License
-This project is licensed under the MIT License.
+First run downloads the model into the browser cache, so the first question is slow and the tab needs a few hundred MB of memory. `netlify.toml` is configured for a static deploy.
+
+## What it does not do
+
+- No cloud sync, no accounts, no sharing. Clearing site data loses the index.
+- Quality is limited by the small in-browser model; it is not a replacement for a hosted LLM on hard questions.
+- No OCR tuning per language, and no table extraction.
+- Early prototype from May 2026. This repo is the browser app; `privacy-think` and `privacythink-built` in the same account hold the Tauri desktop and backend work.
